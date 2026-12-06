@@ -57,3 +57,11 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- printf "%s-data" (include "opencloud.fullname" .) -}}
 {{- end -}}
 {{- end -}}
+
+{{- define "opencloud.probe" -}}
+{{- $p := deepCopy . -}}
+{{- if or (hasKey $p "httpGet") (hasKey $p "exec") (hasKey $p "grpc") -}}
+{{- $_ := unset $p "tcpSocket" -}}
+{{- end -}}
+{{- toYaml $p -}}
+{{- end -}}
