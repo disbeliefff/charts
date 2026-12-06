@@ -1,0 +1,90 @@
+{{- if and .Values.tls.enabled .Values.tls.certManager.enabled (not .Values.tls.existingSecret) }}
+{{- $fullName := include "buildkit.fullname" . -}}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ $fullName }}-selfsigned
+  labels:
+    {{- include "buildkit.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $fullName }}-ca
+  labels:
+    {{- include "buildkit.labels" . | nindent 4 }}
+spec:
+  isCA: true
+  commonName: {{ $fullName }}-ca
+  secretName: {{ $fullName }}-ca
+  duration: 87600h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ $fullName }}-selfsigned
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ $fullName }}-ca
+  labels:
+    {{- include "buildkit.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ $fullName }}-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "buildkit.serverSecretName" . }}
+  labels:
+    {{- include "buildkit.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "buildkit.serverSecretName" . }}
+  duration: {{ .Values.tls.certManager.duration }}
+  renewBefore: {{ .Values.tls.certManager.renewBefore }}
+  commonName: {{ $fullName }}
+  dnsNames:
+    - localhost
+    - {{ $fullName }}
+    - {{ $fullName }}.{{ .Release.Namespace }}
+    - {{ $fullName }}.{{ .Release.Namespace }}.svc
+    - {{ $fullName }}.{{ .Release.Namespace }}.svc.cluster.local
+  ipAddresses:
+    - 127.0.0.1
+  usages:
+    - server auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ $fullName }}-ca
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "buildkit.clientSecretName" . }}
+  labels:
+    {{- include "buildkit.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "buildkit.clientSecretName" . }}
+  duration: {{ .Values.tls.certManager.duration }}
+  renewBefore: {{ .Values.tls.certManager.renewBefore }}
+  commonName: buildctl-client
+  usages:
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ $fullName }}-ca
+    kind: Issuer
+    group: cert-manager.io
+{{- end }}

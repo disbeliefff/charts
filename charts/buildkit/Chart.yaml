@@ -1,0 +1,6 @@
+apiVersion: v2
+name: buildkit
+description: Rootless BuildKit daemon for Kubernetes
+type: application
+version: 0.1.0
+appVersion: "v0.35.1-rootless"

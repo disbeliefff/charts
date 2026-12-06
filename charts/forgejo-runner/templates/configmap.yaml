@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "forgejo-runner.fullname" . }}-config
+  labels:
+    {{- include "forgejo-runner.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    {{- with .Values.config.log }}
+    log:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.config.runner }}
+    runner:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.config.cache }}
+    cache:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.config.container }}
+    container:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.config.host }}
+    host:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- if .Values.connections }}
+    server:
+      connections:
+        {{- range .Values.connections }}
+        {{ .name }}:
+          url: {{ .url | quote }}
+          uuid: {{ .uuid | quote }}
+          {{- if and .tokenSecret .tokenSecret.name }}
+          token_url: {{ printf "file:///etc/forgejo-runner/secrets/%s/%s" .name (default "token" .tokenSecret.key) | quote }}
+          {{- else if .token }}
+          token_url: {{ printf "file:///etc/forgejo-runner/secrets/%s/%s" .name .name | quote }}
+          {{- end }}
+          {{- with .labels }}
+          labels:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if .fetchInterval }}
+          fetch_interval: {{ .fetchInterval | quote }}
+          {{- end }}
+        {{- end }}
+    {{- end }}

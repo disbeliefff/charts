@@ -1,0 +1,120 @@
+replicaCount: 1
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: data.forgejo.org/forgejo/runner
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+strategy:
+  type: Recreate
+
+terminationGracePeriodSeconds: 120
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+dind:
+  enabled: true
+  image:
+    repository: docker
+    tag: "29.3.1-dind"
+    digest: ""
+    pullPolicy: IfNotPresent
+  securityContext:
+    privileged: true
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+  resources: {}
+  extraEnv: []
+  extraVolumeMounts: []
+
+# List of Forgejo server connections:
+# - name: forgejo
+#   url: https://git.example.com/
+#   uuid: "00000000-0000-0000-0000-000000000000"
+#   tokenSecret:
+#     name: forgejo-runner-token
+#     key: token
+#   labels: []
+#   fetchInterval: ""
+connections: []
+
+config:
+  log:
+    level: info
+    job_level: info
+  runner:
+    file: .runner
+    capacity: 1
+    envs: {}
+    timeout: 3h
+    shutdown_timeout: 3h
+    insecure: false
+    fetch_timeout: 30s
+    fetch_interval: 2s
+    report_interval: 1s
+    labels:
+      - ubuntu-latest:docker://node:22-bookworm
+  cache:
+    enabled: true
+    dir: ""
+    host: ""
+    port: 0
+    external_server: ""
+    secret_url: ""
+  container:
+    network: ""
+    enable_ipv6: false
+    privileged: false
+    options: ""
+    workdir_parent: ""
+    valid_volumes: []
+    docker_host: "-"
+    force_pull: false
+  host:
+    workdir_parent: ""
+
+persistence:
+  enabled: false
+  existingClaim: ""
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 5Gi
+  annotations: {}
+
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
+
+resources: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
