@@ -1,9 +1,6 @@
 # Homelab Helm Charts
 
-Reusable Helm charts built for a personal single-node k3s homelab managed with FluxCD.
-
-These charts are generic and contain no cluster-specific domains, secrets, or storage classes; environment configuration is supplied via `HelmRelease` values.
-
+Personal Helm charts for homelab.
 ## Charts
 
 | Chart | Version | App Version | Purpose |
