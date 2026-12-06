@@ -2,5 +2,5 @@ apiVersion: v2
 name: forgejo-runner
 description: Forgejo Actions runner with optional root-isolated DinD native sidecar
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "12.13.3"

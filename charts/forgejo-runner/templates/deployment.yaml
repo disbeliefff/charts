@@ -78,8 +78,6 @@ spec:
           image: {{ include "forgejo-runner.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
-            - /usr/bin/dumb-init
-            - --
             - /bin/forgejo-runner
           args:
             - daemon
