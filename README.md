@@ -8,7 +8,7 @@ Personal Helm charts for homelab.
 | `charts/opencloud` | `0.1.1` | `7.2.5` | Single-node OpenCloud (`Deployment`, PVC, ConfigMap for `configFiles`, optional `Ingress`) |
 | `charts/buildkit` | `0.1.0` | `v0.35.1-rootless` | Rootless BuildKit daemon with optional `cert-manager` mTLS certificates and persistent cache |
 | `charts/forgejo-runner` | `0.1.0` | `12.13.3` | Forgejo Actions runner using a native Kubernetes `docker:dind` sidecar and `token_url` secret mounts |
-| `charts/neko-rooms` | `0.1.0` | `1.6.5` | Neko Rooms manager with a privileged `docker:dind` sidecar and a configurable WebRTC port range |
+| `charts/neko-rooms` | `0.1.1` | `1.6.5` | Neko Rooms manager with a privileged `docker:dind` sidecar and a configurable WebRTC port range |
 
 ## Usage with Flux
 

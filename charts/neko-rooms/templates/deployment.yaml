@@ -54,6 +54,29 @@ spec:
               mountPath: /var/run/docker
             - name: docker-storage
               mountPath: /var/lib/docker
+        - name: docker-network
+          image: {{ include "neko-rooms.dindImage" . }}
+          imagePullPolicy: {{ .Values.dind.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              until docker info >/dev/null 2>&1; do sleep 1; done
+              if ! docker network inspect "{{ .Values.config.instanceNetwork }}" >/dev/null 2>&1; then
+                docker network create --attachable "{{ .Values.config.instanceNetwork }}"
+              fi
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: DOCKER_HOST
+              value: unix:///var/run/docker/docker.sock
+          volumeMounts:
+            - name: docker-socket
+              mountPath: /var/run/docker
       containers:
         - name: neko-rooms
           image: {{ include "neko-rooms.image" . }}

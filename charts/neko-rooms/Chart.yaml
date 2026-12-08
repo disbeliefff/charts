@@ -2,5 +2,5 @@ apiVersion: v2
 name: neko-rooms
 description: Neko virtual browser room manager with Docker-in-Docker
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "1.6.5"
