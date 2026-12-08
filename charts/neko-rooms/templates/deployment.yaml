@@ -6,6 +6,8 @@ metadata:
     {{- include "neko-rooms.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  strategy:
+    {{- toYaml .Values.strategy | nindent 4 }}
   selector:
     matchLabels:
       {{- include "neko-rooms.selectorLabels" . | nindent 6 }}
@@ -44,6 +46,7 @@ spec:
                 - -c
                 - docker info >/dev/null
             periodSeconds: 3
+            timeoutSeconds: 5
             failureThreshold: 40
           {{- with .Values.dind.resources }}
           resources:
