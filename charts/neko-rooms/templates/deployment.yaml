@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "neko-rooms.fullname" . }}
+  labels:
+    {{- include "neko-rooms.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "neko-rooms.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "neko-rooms.selectorLabels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: 60
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: dind
+          image: {{ include "neko-rooms.dindImage" . }}
+          imagePullPolicy: {{ .Values.dind.image.pullPolicy }}
+          restartPolicy: Always
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          args:
+            - --host=unix:///var/run/docker/docker.sock
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: ""
+            - name: DOCKER_HOST
+              value: unix:///var/run/docker/docker.sock
+            {{- with .Values.dind.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          startupProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - docker info >/dev/null
+            periodSeconds: 3
+            failureThreshold: 40
+          {{- with .Values.dind.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: docker-socket
+              mountPath: /var/run/docker
+            - name: docker-storage
+              mountPath: /var/lib/docker
+      containers:
+        - name: neko-rooms
+          image: {{ include "neko-rooms.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: DOCKER_HOST
+              value: unix:///var/run/docker/docker.sock
+            - name: NEKO_ROOMS_BIND
+              value: ":{{ .Values.service.port }}"
+            - name: NEKO_ROOMS_INSTANCE_URL
+              value: {{ .Values.config.instanceUrl | quote }}
+            {{- if .Values.config.nat1to1 }}
+            - name: NEKO_ROOMS_NAT1TO1
+              value: {{ .Values.config.nat1to1 | quote }}
+            {{- end }}
+            - name: NEKO_ROOMS_EPR
+              value: {{ .Values.config.epr | quote }}
+            - name: NEKO_ROOMS_MUX
+              value: {{ .Values.config.mux | quote }}
+            - name: NEKO_ROOMS_INSTANCE_NETWORK
+              value: {{ .Values.config.instanceNetwork | quote }}
+            {{- if .Values.config.pathPrefix }}
+            - name: NEKO_ROOMS_PATH_PREFIX
+              value: {{ .Values.config.pathPrefix | quote }}
+            {{- end }}
+            - name: NEKO_ROOMS_TRAEFIK_ENABLED
+              value: "false"
+            - name: NEKO_ROOMS_STORAGE_ENABLED
+              value: {{ .Values.config.storageEnabled | quote }}
+            - name: TZ
+              value: {{ .Values.config.timezone | quote }}
+            {{- if .Values.persistence.data.enabled }}
+            - name: NEKO_ROOMS_STORAGE_INTERNAL
+              value: "/data"
+            - name: NEKO_ROOMS_STORAGE_EXTERNAL
+              value: "/data"
+            {{- end }}
+            {{- with .Values.config.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: docker-socket
+              mountPath: /var/run/docker
+            {{- if .Values.persistence.data.enabled }}
+            - name: data
+              mountPath: /data
+            {{- end }}
+      volumes:
+        - name: docker-socket
+          emptyDir: {}
+        - name: docker-storage
+          {{- if .Values.persistence.docker.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "neko-rooms.dockerClaimName" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- if .Values.persistence.data.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "neko-rooms.dataClaimName" . }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

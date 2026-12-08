@@ -1,0 +1,93 @@
+replicaCount: 1
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: m1k1o/neko-rooms
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+dind:
+  image:
+    repository: docker
+    tag: "29.3.1-dind"
+    digest: ""
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 6Gi
+  extraEnv: []
+
+# Neko Rooms configuration. instanceUrl and nat1to1 are environment-specific.
+config:
+  instanceUrl: "https://room.example.com/"
+  nat1to1: ""
+  epr: "59000-59049"
+  mux: true
+  instanceNetwork: "neko-rooms-net"
+  pathPrefix: "/"
+  timezone: "Etc/UTC"
+  storageEnabled: false
+  extraEnv: []
+
+service:
+  type: ClusterIP
+  port: 8080
+  annotations: {}
+
+# WebRTC port range. Each port is exposed as TCP and UDP because MUX uses both.
+rtc:
+  enabled: true
+  portStart: 59000
+  portEnd: 59049
+  externalIPs: []
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+persistence:
+  docker:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 20Gi
+    annotations: {}
+  data:
+    enabled: false
+    existingClaim: ""
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
+    annotations: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+securityContext:
+  runAsUser: 0
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,27 @@
+{{- if .Values.rtc.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "neko-rooms.fullname" . }}-rtc
+  labels:
+    {{- include "neko-rooms.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  {{- with .Values.rtc.externalIPs }}
+  externalIPs:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  selector:
+    {{- include "neko-rooms.selectorLabels" . | nindent 4 }}
+  ports:
+    {{- range $port := untilStep (int .Values.rtc.portStart) (int (add1 .Values.rtc.portEnd)) 1 }}
+    - name: rtc-{{ $port }}-udp
+      port: {{ $port }}
+      targetPort: {{ $port }}
+      protocol: UDP
+    - name: rtc-{{ $port }}-tcp
+      port: {{ $port }}
+      targetPort: {{ $port }}
+      protocol: TCP
+    {{- end }}
+{{- end }}
